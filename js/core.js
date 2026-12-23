@@ -2,7 +2,7 @@
  *
  * 브라우저(ui.js)와 Node(tools/autoplay.js)가 같은 규칙을 쓰도록 판정은 전부 여기에 둔다.
  * 진행 상태 S는 JSON으로 저장할 수 있는 평범한 객체다:
- *   { i: 지금 단계 번호, trust: 남은 신뢰도, have: [가진 증거 id], fresh: [새로 받은 증거 id], line: 증언의 몇 번째 줄 }
+ *   { i: 지금 단계 번호, trust: 남은 신뢰도, have: [가진 증거 id], fresh: [가장 최근에 받은 증거 중 아직 안 읽은 id], line: 증언의 몇 번째 줄 }
  * 함수들은 S를 직접 바꾸고, 화면이 보여 줄 결과만 돌려준다.
  */
 (function (root) {
@@ -41,7 +41,9 @@
   function enter(c, S) {
     const st = step(c, S);
     if (st && kind(st) === "gain") {
-      st.gain.forEach(e => { if (!S.have.includes(e)) { S.have.push(e); S.fresh.push(e); } });
+      // 새 증거 표시는 '가장 최근에 받은 묶음'에만 남긴다 (전에 안 읽은 것까지 섞이면 무엇이 새것인지 모른다)
+      const added = st.gain.filter(e => !S.have.includes(e));
+      if (added.length) { S.have.push(...added); S.fresh = added; }
     }
     return st;
   }

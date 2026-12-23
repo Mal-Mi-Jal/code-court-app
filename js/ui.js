@@ -228,6 +228,7 @@
       if (b === "|") { const s = document.createElement("span"); s.className = "spacer"; a.appendChild(s); return; }
       const el = document.createElement("button");
       el.className = "btn " + (b.cls || ""); el.textContent = b.label; el.disabled = !!b.disabled;
+      if (b.news) { const n = document.createElement("span"); n.className = "newcount"; n.textContent = `새 증거 ${b.news}`; el.appendChild(n); }
       // 대사가 아직 찍히는 중이면 '다음'은 먼저 대사를 끝까지 보여 준다
       el.addEventListener("click", e => {
         if (typing && b.cls === "primary") { typing.finish(); return; }
@@ -279,7 +280,18 @@
   }
 
   function next() { Core.next(C, S); save(); render(); }
-  function recordBtn(glow) { return { label: glow ? "법정 기록 ●" : "법정 기록", on: () => openSheet("view") }; }
+  function recordBtn() { return { label: "법정 기록", news: S.fresh.length, on: () => openSheet("view") }; }
+  /* 방금 받은 증거를 대화창 아래에 카드로 보여 준다. 누르면 법정 기록에서 바로 그 증거가 열린다 */
+  function showGained(ids) {
+    const area = $("choiceArea"); area.className = "gained"; area.innerHTML = "";
+    ids.forEach((id, k) => {
+      const e = C.evidence[id], b = document.createElement("button");
+      b.className = "gain-card"; b.style.animationDelay = `${k * 90}ms`;
+      b.innerHTML = `<span class="newtag">NEW</span><span class="k">${esc(e.ic)} ${esc(e.k)}</span><strong>${esc(e.name)}</strong>`;
+      b.addEventListener("click", () => { if (typing) typing.finish(); Sound.click(); openSheet("view", id); });
+      area.appendChild(b);
+    });
+  }
 
   function render() {
     hearts();
@@ -299,7 +311,8 @@
       actions([recordBtn(), "|", { label: "다음 ▶", cls: "primary", on: next }]);
     } else if (k === "gain") {
       setSpeaker("me"); setText(st.t); setTag("");
-      actions([recordBtn(true), "|", { label: "다음 ▶", cls: "primary", on: next }]);
+      showGained(st.gain);
+      actions([recordBtn(), "|", { label: "다음 ▶", cls: "primary", on: next }]);
     } else if (k === "cross") {
       renderCross(st);
     } else if (k === "combine") {
@@ -340,7 +353,7 @@
     actions([
       { label: "◀", disabled: S.line === 0, on: () => { Core.moveLine(C, S, -1); save(); renderCross(st); } },
       { label: "추궁하기", on: () => playLines(ln.press, () => renderCross(st)) },
-      { label: "증거 제시", cls: "present", on: () => openSheet("present") },
+      { label: "증거 제시", cls: "present", news: S.fresh.length, on: () => openSheet("present") },
       { label: "▶", on: () => { Core.moveLine(C, S, +1); save(); renderCross(st); } },
     ]);
   }
@@ -375,18 +388,24 @@
 
   /* ---------- 법정 기록 시트 ---------- */
   let sheetMode = "view", picked = [];
-  function openSheet(mode) {
-    sheetMode = mode; picked = [];
+  function openSheet(mode, focusId) {
+    sheetMode = mode; picked = focusId ? [focusId] : [];
     $("sheetBg").hidden = false; $("sheet").hidden = false; $("sheetScroll").scrollTop = 0;
     $("sheetTitle").textContent = mode === "present" ? "제시할 증거 고르기" : mode === "combine" ? "증거 조합" : "법정 기록";
     $("sheetHint").textContent = mode === "present" ? "지금 보고 있는 증언과 모순되는 증거를 골라 ‘이걸 제시!’를 누르세요."
       : mode === "combine" ? "증거 두 개를 고른 뒤 ‘조합하기’를 누르세요. 카드를 누르면 내용을 볼 수 있어요."
-      : "카드를 누르면 내용을 볼 수 있어요. 노란 테두리는 새로 받은 증거예요.";
-    drawSheet(null);
+      : "카드를 누르면 내용을 볼 수 있어요. NEW는 새로 받아서 아직 안 읽은 증거예요.";
+    drawSheet(focusId || null);
     setTimeout(() => { const f = $("evList").querySelector("button"); if (f) f.focus(); }, 0);
   }
-  function closeSheet() { $("sheetBg").hidden = true; $("sheet").hidden = true; if (S) { S.fresh = []; save(); } }
+  function closeSheet() { $("sheetBg").hidden = true; $("sheet").hidden = true; if (S) refreshNewCount(); }
+  // 증거를 읽고 닫으면 버튼에 붙은 '새 증거 n'도 바로 줄어든다
+  function refreshNewCount() {
+    document.querySelectorAll("#actions .newcount").forEach(n => { if (S.fresh.length) n.textContent = `새 증거 ${S.fresh.length}`; else n.remove(); });
+    document.querySelectorAll("#choiceArea .gain-card").forEach(b => b.classList.toggle("read", !S.fresh.some(id => C.evidence[id].name === b.querySelector("strong").textContent)));
+  }
   function drawSheet(focusId) {
+    if (focusId && S.fresh.includes(focusId)) { S.fresh = S.fresh.filter(x => x !== focusId); save(); }
     const list = $("evList"); list.innerHTML = "";
     // 받은 순서 그대로면 정답 증거가 늘 비슷한 자리에 온다. 사건마다 정해진 순서로 섞는다 (열 때마다 바뀌지는 않게)
     const rank = id => { let h = 2166136261; for (const ch of C.id + ":" + id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
@@ -394,7 +413,7 @@
       const e = C.evidence[id];
       const b = document.createElement("button");
       b.className = "ev" + (picked.includes(id) ? " sel" : "") + (S.fresh.includes(id) ? " new" : "");
-      b.innerHTML = `<span class="ic">${esc(e.ic)}</span><span class="k">${esc(e.k)}</span><strong>${esc(e.name)}</strong>`;
+      b.innerHTML = `${S.fresh.includes(id) ? `<span class="newtag">NEW</span>` : ""}<span class="ic">${esc(e.ic)}</span><span class="k">${esc(e.k)}</span><strong>${esc(e.name)}</strong>`;
       b.addEventListener("click", () => {
         if (sheetMode === "combine") picked = picked.includes(id) ? picked.filter(x => x !== id) : picked.concat(id).slice(-2);
         else picked = [id];
@@ -432,7 +451,8 @@
       shout("알았다!", true);
       setTimeout(() => {
         setSpeaker("me"); setText(r.got); setTag("");
-        actions([recordBtn(true), "|", { label: "다음 ▶", cls: "primary", on: next }]);
+        showGained([r.result]);
+        actions([recordBtn(), "|", { label: "다음 ▶", cls: "primary", on: next }]);
       }, 650);
     } else penalty(r.msg, r.gameOver);
   }

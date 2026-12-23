@@ -255,7 +255,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 6px 4px; margin-inline: -4px; }
 .sheet h2 { margin: 0; font-family: var(--f-title); font-weight: 800; font-size: 1.2rem; color: var(--amber); }
 .sheet .hint { margin: 0; font-size: .85rem; color: var(--ink-dim); }
-.ev-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ev-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px 10px; padding-top: 6px; }
 .ev {
   text-align: left; background: var(--paper); color: var(--paper-ink); border: 2px solid transparent; border-radius: 2px;
   padding: 9px 11px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 7px; min-width: 0; position: relative;
@@ -269,7 +269,32 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .ev strong { grid-column: 1 / -1; font-size: .88rem; line-height: 1.35; }
 .ev .k { font-size: .68rem; letter-spacing: .1em; opacity: .65; }
 .ev.sel { border-color: var(--blood); transform: rotate(0) translateY(-3px); }
-.ev.new { box-shadow: 0 3px 0 rgb(0 0 0 / .5), 0 0 0 2px var(--amber), 0 0 16px rgb(226 169 75 / .5); }
+/* 새로 받아 아직 안 읽은 증거: 테두리만으로는 크림색 카드에서 잘 안 보여 딱지를 붙인다 */
+.ev.new { box-shadow: 0 3px 0 rgb(0 0 0 / .5), 0 0 0 3px var(--amber), 0 0 22px rgb(226 169 75 / .6); }
+.newtag {
+  position: absolute; top: -13px; left: -6px; z-index: 1; transform: rotate(-5deg);
+  background: var(--blood); color: #fff; border: 2px solid var(--night); border-radius: 3px;
+  padding: 0 7px; font-family: var(--f-body); font-weight: 800; font-size: .7rem; line-height: 1.6; letter-spacing: .08em;
+}
+.newcount {
+  display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 9px; background: var(--amber); color: var(--night);
+  font-family: var(--f-body); font-size: .72rem; font-weight: 800; line-height: 1.6; letter-spacing: 0; white-space: nowrap;
+}
+/* 증언 장면은 버튼이 네 개라 자리가 좁다 → 개수를 버튼 모서리에 띄운다 */
+.btn.present { position: relative; }
+.btn.present .newcount { position: absolute; top: -11px; right: -6px; margin: 0; border: 2px solid var(--night); }
+/* 증거를 받는 장면: 받은 증거를 대화창 아래에 보여 준다 */
+.gained { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px 10px; padding-top: 8px; }
+.gain-card {
+  position: relative; text-align: left; display: grid; gap: 2px; min-width: 0; padding: 9px 11px;
+  background: var(--paper); color: var(--paper-ink); border: 0; border-radius: 2px;
+  box-shadow: 0 3px 0 rgb(0 0 0 / .5), 0 0 0 3px var(--amber), 0 0 22px rgb(226 169 75 / .6); animation: deal .38s ease-out both;
+}
+.gain-card .k { font-size: .7rem; opacity: .7; }
+.gain-card strong { font-size: .88rem; line-height: 1.35; }
+.gain-card.read { box-shadow: 0 3px 0 rgb(0 0 0 / .5); }
+.gain-card.read .newtag { display: none; }
+@keyframes deal { from { opacity: 0; transform: translateY(26px) rotate(4deg); } to { opacity: 1; transform: none; } }
 .ev-detail { background: var(--paper); color: var(--paper-ink); border-radius: 2px; padding: 12px 14px; min-width: 0; box-shadow: 0 3px 0 rgb(0 0 0 / .5); }
 .ev-detail h3 { margin: 0 0 4px; font-size: 1rem; font-family: var(--f-title); font-weight: 800; }
 .ev-detail p { margin: 0 0 8px; white-space: pre-line; }
@@ -396,7 +421,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   body::after, .spot, .title-spot, .title-blinds, .portrait .figure, .portrait .eye, .portrait .drop,
   .more, .title-start, .title-logo, .title-tag, .title-note { animation: none !important; }
-  .shout span, .shout .lines, .shout .flash, .evfly, .portrait.shake, .wrap.quake, .verdict, .verdict::after, .sheet { animation: none; }
+  .shout span, .shout .lines, .shout .flash, .evfly, .portrait.shake, .wrap.quake, .verdict, .verdict::after, .sheet, .gain-card { animation: none; }
   .shout .lines, .shout .flash { display: none; }
   .trust i { transition: none; }
 }

@@ -17,6 +17,8 @@ function play(pack, c) {
     if (k === "unknown") fail("알 수 없는 단계");
     if (k === "verdict") { log.push(`판결 도달 (남은 신뢰도 ${S.trust}/${Core.maxTrust(c)})`); return log; }
 
+    if (k === "gain" && !st.gain.every(e => S.fresh.includes(e)))
+      fail("방금 받은 증거가 새 증거로 표시되지 않았습니다");
     if (k === "say" || k === "gain") { Core.next(c, S); continue; }
 
     if (k === "cross") {
