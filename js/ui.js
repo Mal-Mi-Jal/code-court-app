@@ -173,7 +173,7 @@
   function hearts() {
     $("hearts").innerHTML = Array.from({ length: Core.maxTrust(C) }, (_, k) => `<i class="${k < S.trust ? "" : "lost"}"></i>`).join("");
   }
-  /* 말하는 사람: 실루엣(SVG) + 이름표. 사람이 바뀔 때만 등장 연출을 한다 */
+  /* 말하는 사람: 실루엣(SVG) + 대화창의 이름. 사람이 바뀔 때만 등장 연출을 한다 */
   let lastSpeaker = null, pitch = 260;
   function setSpeaker(key) {
     const [face, name] = P[key] || ["❔", key];
@@ -181,7 +181,6 @@
     $("portrait").innerHTML = Fx.portrait(key, name, face);
     if (base !== lastSpeaker) { const f = $("portrait").firstElementChild; if (f) f.classList.add("enter"); }
     lastSpeaker = base;
-    $("plate").innerHTML = `<span>${esc(face)}</span>${esc(name)}`;
     pitch = Fx.voice(key);
     const w = $("who");
     w.textContent = name;
@@ -365,6 +364,11 @@
       $("choiceArea").innerHTML = "";
       flyEvidence(C.evidence[evId], () => { shout("이의 있음!"); setTimeout(() => playLines(r.lines, next), 650); });
     }
+    else if (r.result === "line") {
+      trackStep("line", "줄만 다름");
+      shout("잠깐!", true);
+      setTimeout(() => playLines([["judge", `증거(${r.evName})는 제대로 고른 것 같군요. 그런데 지금 증언과는 부딪치지 않습니다.\n<b>이 증거와 어긋나는 증언</b>이 어느 줄인지 다시 찾아보세요. (신뢰도는 그대로예요)`]], () => renderCross(st)), 650);
+    }
     else if (r.result === "alt") { shout("잠깐!", true); setTimeout(() => playLines(r.lines, () => renderCross(st)), 650); }
     else penalty(`변호인, 그 증거(${r.evName})가 지금 증언과 어떻게 모순된다는 거죠?` + (r.hint ? `\n💡 ${r.hint}` : ""), r.gameOver);
   }
@@ -373,7 +377,7 @@
   let sheetMode = "view", picked = [];
   function openSheet(mode) {
     sheetMode = mode; picked = [];
-    $("sheetBg").hidden = false; $("sheet").hidden = false;
+    $("sheetBg").hidden = false; $("sheet").hidden = false; $("sheetScroll").scrollTop = 0;
     $("sheetTitle").textContent = mode === "present" ? "제시할 증거 고르기" : mode === "combine" ? "증거 조합" : "법정 기록";
     $("sheetHint").textContent = mode === "present" ? "지금 보고 있는 증언과 모순되는 증거를 골라 ‘이걸 제시!’를 누르세요."
       : mode === "combine" ? "증거 두 개를 고른 뒤 ‘조합하기’를 누르세요. 카드를 누르면 내용을 볼 수 있어요."
@@ -407,6 +411,10 @@
       if (e.k === "실행 결과") d.querySelector("code").innerHTML = HL.highlightRun(e.code, pack.language);
       else if (e.k === "코드") d.querySelector("code").innerHTML = HL.highlight(e.code, pack.language);
       else d.querySelector("code").textContent = e.code;
+      // 카드가 많아 내용이 화면 아래로 밀리면, 내용 윗부분이 보일 만큼만 올린다
+      const box = $("sheetScroll");
+      const hiddenBy = d.getBoundingClientRect().top + Math.min(d.offsetHeight, 180) - box.getBoundingClientRect().bottom;
+      if (hiddenBy > 0) box.scrollTop += hiddenBy;
     } else d.hidden = true;
 
     const acts = $("sheetActions"); acts.innerHTML = "";

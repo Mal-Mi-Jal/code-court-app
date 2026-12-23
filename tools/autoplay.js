@@ -43,6 +43,14 @@ function play(pack, c) {
         }
         checkedWrong = true;
       }
+      // 증거는 맞고 줄만 다르면: 감점 없이 'line'이 나와야 한다
+      const otherLine = st.lines.findIndex((_, i) => i !== st.answer.line && !(st.alt && st.alt.ev === st.answer.ev && st.alt.line === i));
+      if (otherLine >= 0) {
+        S.line = otherLine;
+        const before = S.trust;
+        const r = Core.present(c, S, st.answer.ev);
+        if (r.result !== "line" || S.trust !== before) fail("줄만 다른 정답 증거가 감점 없이 처리되지 않았습니다");
+      }
       // 정답
       S.line = st.answer.line;
       if (!S.have.includes(st.answer.ev)) fail(`정답 증거 '${st.answer.ev}'를 아직 갖고 있지 않습니다`);

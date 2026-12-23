@@ -56,7 +56,7 @@ System.out.println((double) sum / count);`, "2.5")
         { say: "student", t: "국어 3점, 수학 2점이에요. 평균은 <b>2.5</b>여야 하잖아요? 그런데 성적 앱에는 <b>2.0</b>이라고 떠요!" },
         { say: "me", t: "5 나누기 2는 2.5인데 2.0…. 코드에서 무슨 일이 있었는지 보죠." },
         { say: "wit", t: "코드 리뷰어 단정해입니다. 평균은 <code>double</code>에 담았어요. 소수점이 사라질 리 없습니다." },
-        { gain: ["code", "run_avg", "spec_div", "run_late", "run_fix"], t: "법정 기록에 증거 5개가 들어왔다. ‘법정 기록’ 버튼으로 언제든 볼 수 있다." },
+        { gain: ["code", "run_avg"], t: "법정 기록에 증거 2개가 들어왔다. ‘법정 기록’ 버튼으로 언제든 볼 수 있다." },
         { cross: "j1a", title: "증언 ① double에 담았으니 2.5", who: "wit",
           lines: [
             { t: "평균은 sum을 count로 나눠서 구합니다.",
@@ -67,14 +67,14 @@ System.out.println((double) sum / count);`, "2.5")
               press: [["wit", "double이 소수점 담는 타입이잖아요."], ["me", "(담는 그릇이 double인 건 맞다. 그런데 ‘계산’도 double로 할까?)"]] }
           ],
           answer: { line: 2, ev: "run_avg" },
-          alt: { line: 2, ev: "spec_div", say: [["me", "명세에 따르면 정수끼리 나누면 정수 나눗셈이에요."], ["wit", "명세는 명세고요! double에 담으면 결과가 달라진다니까요?"], ["me", "(말보다 실제로 돌린 결과를 보여 주자.)"]] },
           hint: "3번째 증언 ‘계산도 실수로 해서 2.5가 나온다’와, 코드를 그대로 실행해 본 결과(평균 실행 결과)를 맞대 보자.",
           win: [
             ["me", "실행 결과를 보세요. 화면이 아니라 코드에서 이미 <b>2.0</b>이에요."],
             ["me", "<code>sum / count</code>는 정수끼리라서 먼저 <b>2</b>가 돼요. 그다음에 double 변수에 담기면서 2.0으로 바뀌는 거죠. double에 담는 건 계산이 다 끝난 <b>뒤</b>예요."],
             ["witSweat", "으윽…! 그, 그럼 뒤에 <code>* 1.0</code>만 붙이면 되겠네요!"],
-            ["judge", "변호인, 고치는 방법을 고르세요."]
+            ["judge", "정말 그런지 확인해 봅시다. 변호인, 새 자료를 받으세요."]
           ] },
+        { gain: ["spec_div", "run_late"], t: "증거 2개가 더 들어왔다. 정수 나눗셈 규칙과, double로 <b>늦게</b> 바꿔 본 결과다. 답하기 전에 ‘법정 기록’에서 확인해 보자." },
         { choice: "judge", t: "어떻게 고쳐야 평균이 2.5가 나올까요?",
           options: [
             { t: "double avg = sum / count * 1.0;", fb: "곱하기보다 sum / count가 먼저 계산돼서 이미 2가 된다. 실행 결과도 2.0이다." },
@@ -84,8 +84,9 @@ System.out.println((double) sum / count);`, "2.5")
           ],
           win: [
             ["judge", "나누기 전에 한쪽을 double로 바꾼다는 거군요."],
-            ["me", "네. <code>(double) sum</code>이 먼저 5.0이 되고, 5.0 / 2는 실수 나눗셈이라 <b>2.5</b>예요. 실행 결과로도 확인했어요."]
+            ["me", "네. <code>(double) sum</code>이 먼저 5.0이 되고, 5.0 / 2는 실수 나눗셈이라 <b>2.5</b>예요."]
           ] },
+        { gain: ["run_fix"], t: "고친 코드를 실제로 돌려 본 결과가 법정 기록에 들어왔다. 이번엔 <b>2.5</b>다." },
         { verdict: true }
       ],
       verdict: {
@@ -131,7 +132,7 @@ System.out.println(total);`, "2500000000"),
         { say: "judge", t: "‘사라진 5억 포인트 사건’의 재판을 시작합니다." },
         { say: "owner", t: "20억 포인트에 이벤트로 5억을 더 쌓았어요. 그런데 합계가 <b>마이너스 17억</b>이래요! 포인트가 오히려 줄었다고요!" },
         { say: "wit", t: "int는 넉넉한 타입이에요. 숫자가 커지면 그냥 큰 숫자가 될 뿐입니다." },
-        { gain: ["code", "run_over", "run_max", "spec_int", "run_trap", "run_fix", "run_exact"], t: "법정 기록에 증거 7개가 들어왔다." },
+        { gain: ["code", "run_over", "run_max", "spec_int"], t: "법정 기록에 증거 4개가 들어왔다." },
         { cross: "j2a", title: "증언 ① int는 넉넉하다", who: "wit",
           lines: [
             { t: "포인트 합계는 int total에 차곡차곡 더해요.",
@@ -154,6 +155,7 @@ System.out.println(total);`, "2500000000"),
           t: "-1794967296은 아무렇게나 나온 숫자일까?\n합계 실행 결과와 int의 범위 규칙을 조합해 보자.",
           wrong: "그 둘로는 숫자의 정체가 안 나온다. 실제로 나온 합계와, 넘쳤을 때의 규칙을 나란히 놓아 보자.",
           got: "합계 <b>-1794967296</b>과 한 바퀴의 크기 <b>4,294,967,296</b>…!\n새 증거 <b>📌 돌아간 숫자의 정체</b>를 얻었다." },
+        { gain: ["run_trap", "run_exact"], t: "단정해가 고칠 방법을 내놓겠다고 한다. 미리 돌려 본 실행 결과 2개가 법정 기록에 더 들어왔다." },
         { cross: "j2b", title: "증언 ② long에 담으면 끝", who: "witSweat",
           lines: [
             { t: "결과를 long에 담으면 끝이죠. long total = 2_000_000_000 + 500_000_000; 이렇게 쓰면 25억이 그대로 들어갑니다.",
@@ -182,6 +184,7 @@ System.out.println(total);`, "2500000000"),
             ["judge", "그릇만이 아니라 계산까지 long으로."],
             ["me", "네. 그리고 넘치는 걸 아예 놓치고 싶지 않다면 <code>Math.addExact</code>처럼 넘칠 때 예외를 던지는 메서드를 쓰면 돼요."]
           ] },
+        { gain: ["run_fix"], t: "숫자에 L을 붙여 돌려 본 결과가 법정 기록에 들어왔다. 이번엔 <b>2500000000</b>, 25억 그대로다." },
         { verdict: true }
       ],
       verdict: {
@@ -440,7 +443,7 @@ System.out.println(total);`, "true\n0.75\n3000000000"),
         { say: "judge", t: "정숙! <b>정산 대참사 대법정</b>을 개정합니다. 신뢰도는 <b>3</b>, 첫 실수에는 힌트가 없습니다." },
         { say: "pm", t: "어젯밤 이벤트 정산이 엉망이 됐어요. VIP 쿠폰은 <b>아무에게도</b> 안 먹히고, 퀴즈 적중률은 전원 <b>0%</b>, 지급 포인트 총액은 <b>마이너스</b>예요!" },
         { say: "wit", t: "코드는 제가 리뷰했어요. 이번엔 대문자 변환까지 꼼꼼히 넣었다고요. 문제는 없습니다." },
-        { gain: ["code", "run_upper", "run_upper2", "spec_str", "run_vip", "run_rate", "run_total"], t: "법정 기록에 증거 7개가 들어왔다. 1~4화를 떠올리며 골라야 한다." },
+        { gain: ["code", "run_upper", "run_upper2", "spec_str"], t: "법정 기록에 증거 4개가 들어왔다. 1~4화를 떠올리며 골라야 한다." },
         { cross: "jb1", title: "증언 ① 대문자로 바꿨다", who: "wit",
           lines: [
             { t: "쿠폰 코드는 trim()으로 앞뒤 공백부터 지웁니다.",
@@ -463,6 +466,7 @@ System.out.println(total);`, "true\n0.75\n3000000000"),
           t: "toUpperCase()가 돌려주는 \"VIP\"는 어떤 문자열일까?\n결과를 받아 본 실행 결과와 String의 규칙을 조합해 보자.",
           wrong: "그 둘로는 정체가 안 나온다.",
           got: "toUpperCase()는 원본을 그대로 두고 <b>새 문자열</b>을 만든다…!\n새 증거 <b>📌 새로 만든 문자열</b>을 얻었다." },
+        { gain: ["run_vip", "run_rate", "run_total"], t: "정산 프로그램을 나눠서 돌려 본 결과 3개가 더 들어왔다. 남은 증언은 이 기록들과 함께 봐야 한다." },
         { cross: "jb2", title: "증언 ② 이제 ==도 true", who: "witSweat",
           lines: [
             { t: "toUpperCase()는 원래 문자열을 대문자로 고쳐서 돌려주니까, 리터럴 \"VIP\"와 같은 객체예요.",

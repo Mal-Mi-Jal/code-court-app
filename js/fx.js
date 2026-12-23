@@ -276,7 +276,7 @@
   function hash(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
   const TIES = ["#c63a2e", "#3f6fa8", "#5f8a4c", "#8a5fa8", "#c98a2e"];
 
-  // key: 등장인물 키, name: 표시 이름, emoji: 데이터에 있던 얼굴(이름표에 작게 남긴다)
+  // key: 등장인물 키, name: 표시 이름, emoji: 데이터에 있던 얼굴(안경을 씌울지 정할 때만 쓴다)
   function portrait(key, name, emoji) {
     const sweat = /Sweat$/.test(key);
     const base = key.replace(/Sweat$/, "");
@@ -328,7 +328,7 @@
     if (glasses) parts.push(`<g stroke="#e2a94b" stroke-width="2" fill="none" opacity=".75"><circle cx="87" cy="97" r="9"/><circle cx="113" cy="97" r="9"/><path d="M96 97 h8"/></g>`);
     if (role === "judge") parts.push(`<g transform="translate(150 178) rotate(-28)"><rect x="-4" y="0" width="8" height="40" rx="3" fill="#5a3d22"/><rect x="-14" y="-12" width="28" height="14" rx="4" fill="#6b4828" class="rim-soft"/></g>`);
 
-    return `<svg class="figure ${role}${sweat ? " sweat" : ""}" viewBox="0 0 200 230" role="img" aria-label="${(name || "").replace(/"/g, "")}">${parts.join("")}</svg>`;
+    return `<svg class="figure ${role}${sweat ? " sweat" : ""}" viewBox="0 0 200 230" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${(name || "").replace(/"/g, "")}">${parts.join("")}</svg>`;
   }
 
   // 말하는 사람별 대사 음높이

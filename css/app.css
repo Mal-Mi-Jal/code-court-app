@@ -86,16 +86,15 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .homebtn.sound[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
 
 /* ---------- 법정 장면 ---------- */
-.stage { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 360px; }
+.stage { position: relative; flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 360px; }
 .scene {
-  position: relative; overflow: hidden; flex: 1; max-height: 290px; min-height: 210px;
+  position: relative; overflow: hidden; flex: 1; max-height: 56vh; min-height: 210px;
   border: 1px solid var(--line); border-radius: 4px;
   background:
     /* 기둥 */
     repeating-linear-gradient(90deg, transparent 0 84px, rgb(255 255 255 / .022) 84px 96px),
     /* 바닥 */
     linear-gradient(180deg, #13110e 0 74%, #0a0908 74% 75%, #100e0b 75%);
-  display: flex; align-items: flex-end; justify-content: center;
 }
 /* 블라인드 그림자: 느와르의 상징 */
 .blinds {
@@ -110,8 +109,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   animation: flicker 7s infinite;
 }
 @keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: .78; } 49% { opacity: 1; } 72% { opacity: .9; } }
-.portrait { position: relative; z-index: 1; width: 230px; max-width: 52%; line-height: 0; transition: transform .25s; }
-.portrait .figure { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 18px rgb(0 0 0 / .8)); animation: breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
+/* 인물은 장면 높이에 맞춰 커지고 작아진다 (바닥에 붙여서) */
+.portrait { position: absolute; z-index: 1; inset: 8% 0 0; width: 100%; max-width: 400px; margin-inline: auto; transition: transform .25s; }
+.portrait .figure { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 18px rgb(0 0 0 / .8)); animation: breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
 .portrait .figure.enter { animation: enter .35s ease-out, breathe 4s ease-in-out .35s infinite; }
 .portrait .rim { stroke: var(--amber); stroke-width: 1.6; stroke-opacity: .55; }
 .portrait .rim-soft { stroke: var(--amber); stroke-width: 1; stroke-opacity: .3; }
@@ -125,14 +125,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 @keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
 @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
-/* 이름표 */
-.plate {
-  position: absolute; right: 10px; bottom: 10px; z-index: 2;
-  background: linear-gradient(180deg, #2b241b, #1a1612); border: 1px solid #5a4a33; border-radius: 2px;
-  padding: 3px 10px; font-family: var(--f-title); font-weight: 700; font-size: .8rem; color: var(--paper);
-  box-shadow: 0 2px 0 #000;
-}
-.plate span { margin-right: 6px; }
 
 /* ---------- 대화창 ---------- */
 .box {
@@ -248,7 +240,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* ---------- 법정 기록 (증거 시트) ---------- */
 .sheet-bg { position: fixed; inset: 0; background: rgb(5 4 3 / .7); z-index: 20; backdrop-filter: blur(2px); }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86%; overflow: auto;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86%;
+  display: flex; flex-direction: column;
   background: linear-gradient(180deg, #1a1612, var(--night)); border-top: 2px solid var(--amber);
   padding-block: 14px calc(16px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -256,21 +249,24 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   animation: rise .25s ease-out;
 }
 @keyframes rise { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
-.sheet-in { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+.sheet[hidden] { display: none; }
+/* 제목과 버튼은 늘 보이고, 가운데 증거 목록만 스크롤된다 */
+.sheet-in { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 6px 4px; margin-inline: -4px; }
 .sheet h2 { margin: 0; font-family: var(--f-title); font-weight: 800; font-size: 1.2rem; color: var(--amber); }
 .sheet .hint { margin: 0; font-size: .85rem; color: var(--ink-dim); }
 .ev-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .ev {
   text-align: left; background: var(--paper); color: var(--paper-ink); border: 2px solid transparent; border-radius: 2px;
-  padding: 9px 11px; display: grid; gap: 2px; min-width: 0; position: relative;
+  padding: 9px 11px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 7px; min-width: 0; position: relative;
   box-shadow: 0 3px 0 rgb(0 0 0 / .5); transform: rotate(-.6deg); transition: transform .12s;
 }
 .ev:nth-child(2n) { transform: rotate(.7deg); }
 .ev:hover { transform: rotate(0) translateY(-2px); }
 /* 클립 */
 .ev::after { content: ""; position: absolute; top: -5px; right: 14px; width: 8px; height: 16px; border: 2px solid #8d8678; border-radius: 4px; }
-.ev .ic { font-size: 1.2rem; }
-.ev strong { font-size: .88rem; line-height: 1.35; }
+.ev .ic { font-size: 1rem; line-height: 1.2; }
+.ev strong { grid-column: 1 / -1; font-size: .88rem; line-height: 1.35; }
 .ev .k { font-size: .68rem; letter-spacing: .1em; opacity: .65; }
 .ev.sel { border-color: var(--blood); transform: rotate(0) translateY(-3px); }
 .ev.new { box-shadow: 0 3px 0 rgb(0 0 0 / .5), 0 0 0 2px var(--amber), 0 0 16px rgb(226 169 75 / .5); }
@@ -279,7 +275,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .ev-detail p { margin: 0 0 8px; white-space: pre-line; }
 .ev-detail pre { word-break: normal; overflow-wrap: normal; margin: 0; overflow-x: auto; background: var(--paper-2); padding: 10px; border-radius: 2px; font-family: var(--f-code); font-size: .8rem; line-height: 1.5; }
 .ev-detail .mark { background: #f3c66b; }
-.sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.sheet-actions { flex: none; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 12px; }
 
 /* ---------- 판결문 ---------- */
 .verdict {
@@ -394,7 +390,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 @media (max-width: 520px) {
   .scene { min-height: 190px; }
-  .portrait { width: 150px; }
   .casebar h1 { font-size: 1.25rem; }
 }
 

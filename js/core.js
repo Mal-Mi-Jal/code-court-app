@@ -60,6 +60,7 @@
    * 증거 제시.
    * - 정답 줄 + 정답 증거 → win (이긴 뒤 대사)
    * - 대체 증거(alt) → alt (힌트성 대사, 감점 없음)
+   * - 정답 증거인데 줄이 다름 → line (감점 없음. 증거는 제대로 찾았으니 어느 줄인지만 다시 고르게 한다)
    * - 그 외 → wrong (신뢰도 −1). hard 사건은 첫 실수에 힌트를 숨긴다
    */
   function present(c, S, evId) {
@@ -67,8 +68,9 @@
     const a = st.answer;
     if (S.line === a.line && evId === a.ev) return { result: "win", lines: st.win };
     if (st.alt && S.line === st.alt.line && evId === st.alt.ev) return { result: "alt", lines: st.alt.say };
-    const showHint = !c.hard || S.trust < maxTrust(c);
     const ev = c.evidence[evId];
+    if (evId === a.ev) return { result: "line", evName: ev ? ev.name : evId };
+    const showHint = !c.hard || S.trust < maxTrust(c);
     const gameOver = lose(S);
     return { result: "wrong", evName: ev ? ev.name : evId, hint: showHint ? st.hint : null, gameOver };
   }

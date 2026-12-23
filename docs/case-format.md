@@ -43,7 +43,7 @@
 |---|---|---|
 | say | `{ "say": "인물키", "t": "대사" }` | 대사 한 줄 |
 | gain | `{ "gain": ["증거id", …], "t": "안내" }` | 증거를 법정 기록에 넣는다 |
-| cross | `{ "cross": "id", "title", "who", "lines": [{ "t", "press": [[인물, 대사], …] }], "answer": { "line", "ev" }, "alt"?: { "line", "ev", "say": [[인물, 대사]] }, "hint", "win": [[인물, 대사]] }` | 증언. 정답 줄에 정답 증거를 내면 이긴다 (`line`은 0부터) |
+| cross | `{ "cross": "id", "title", "who", "lines": [{ "t", "press": [[인물, 대사], …] }], "answer": { "line", "ev" }, "alt"?: { "line", "ev", "say": [[인물, 대사]] }, "hint", "win": [[인물, 대사]] }` | 증언. 정답 줄에 정답 증거를 내면 이긴다 (`line`은 0부터). 정답 증거를 다른 줄에 내면 감점 없이 줄만 다시 고르게 한다. 그 밖의 증거는 신뢰도 −1 |
 | combine | `{ "combine": ["증거a", "증거b"], "result": "새 증거id", "t", "wrong", "got" }` | 두 증거를 합쳐 새 증거를 얻는다 |
 | choice | `{ "choice": "인물키", "t", "options": [{ "t", "ok"?: true, "fb"? }], "win": [[인물, 대사]] }` | 선택지. 정답(`ok`)은 하나 |
 | verdict | `{ "verdict": true }` | 판결 화면 (사건의 마지막 단계) |
