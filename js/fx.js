@@ -276,8 +276,36 @@
   function hash(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
   const TIES = ["#c63a2e", "#3f6fa8", "#5f8a4c", "#8a5fa8", "#c98a2e"];
 
-  // key: 등장인물 키, name: 표시 이름, emoji: 데이터에 있던 얼굴(안경을 씌울지 정할 때만 쓴다)
-  function portrait(key, name, emoji) {
+  /* 그림이 있는 인물 (img/*.webp). 나머지 의뢰인은 아래 실루엣으로 그린다.
+     표정: base 평소 / sweat 당황 / defeat 무너짐 / win 이겼을 때 / think 고민 / shock 놀람 */
+  const ART = {
+    me: { base: "me", win: "me_confident", think: "me_troubled" },
+    judge: { base: "judge", shock: "judge_surprised" },
+    "단정해": { base: "danjeong", sweat: "danjeong_sweat", defeat: "danjeong_defeat" },
+    "장담해": { base: "jangdam", sweat: "jangdam_sweat", defeat: "jangdam_defeat" }
+  };
+  const artOf = (key, name) => ART[key] || ART[String(name || "").split(" ")[0]] || null;
+  const artUrl = file => `img/${file}.webp`;
+  const loaded = {};   // 미리 받아 둔 그림. 붙들고 있어야 표정이 바뀔 때 깜빡이지 않는다
+  function preload(people) {
+    Object.entries(people).forEach(([key, [, name]]) => {
+      Object.values(artOf(key, name) || {}).forEach(file => {
+        if (loaded[file]) return;
+        const im = loaded[file] = new Image();
+        im.onerror = () => { delete loaded[file]; };
+        im.src = artUrl(file);
+      });
+    });
+  }
+
+  // key: 등장인물 키, name: 표시 이름, emoji: 데이터에 있던 얼굴(실루엣에 안경을 씌울지 정할 때만 쓴다), mood: 표정
+  function portrait(key, name, emoji, mood) {
+    const art = artOf(key, name);
+    if (!art) return silhouette(key, name, emoji);
+    const file = art[mood] || (/Sweat$/.test(key) && art.sweat) || art.base;
+    return `<img class="figure art" src="${artUrl(file)}" width="720" height="858" alt="${(name || "").replace(/"/g, "")}">`;
+  }
+  function silhouette(key, name, emoji) {
     const sweat = /Sweat$/.test(key);
     const base = key.replace(/Sweat$/, "");
     const role = base === "judge" ? "judge" : base === "me" ? "me" : "witness";
@@ -339,5 +367,5 @@
     return 210 + (hash(base) % 6) * 22;
   }
 
-  window.CourtFx = { Sound, Music, portrait, voice };
+  window.CourtFx = { Sound, Music, portrait, silhouette, preload, voice };
 })();

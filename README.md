@@ -6,7 +6,7 @@
 
 - 지금 열린 코스: Java 6챕터 + Python 3챕터, 사건 45개 (보스 9개 포함)
 - 증거 속 실행 결과 187건은 전부 JDK 21 / Python 3.14로 실제로 돌려서 확인한 값입니다 (CI에서도 매번 다시 돌림)
-- 느와르 법정 화면, 효과음과 배경 음악은 그림·음악 파일 없이 CSS·SVG·Web Audio로 직접 만들었습니다 (`js/fx.js`)
+- 느와르 법정 화면, 효과음과 배경 음악은 음악 파일 없이 CSS·SVG·Web Audio로 직접 만들었습니다 (`js/fx.js`). 주요 인물 4명의 그림은 AI(Gemini)로 생성한 뒤 배경을 지워 넣었고, 나머지 의뢰인은 SVG 실루엣입니다
 - AI 코딩 도구(Claude Code)와 함께 만들었고, 사건 내용은 실행 결과와 자동 검사로 검증합니다
 - 의견은 [구글 폼](https://forms.gle/Ym5zNLmMVWrHjkL76)으로 받아요 (익명)
 - 방문 수와 사건 시작·해결 수만 [GoatCounter](https://www.goatcounter.com)로 익명으로 셉니다. 쿠키를 쓰지 않고 개인 정보를 저장하지 않아요. 진행 기록은 브라우저 안(localStorage)에만 있어요
@@ -21,7 +21,8 @@
 index.html, css/app.css   화면 뼈대와 스타일
 js/core.js                엔진 순수 로직 (판정·신뢰도·조합·선택지). 브라우저와 Node가 같이 쓴다
 js/ui.js                  화면. 판정은 core.js에 맡긴다
-js/fx.js                  연출: 합성 효과음·배경 음악(Web Audio), 등장인물 실루엣(SVG)
+js/fx.js                  연출: 합성 효과음·배경 음악(Web Audio), 등장인물(그림이 없으면 SVG 실루엣)과 표정
+img/                      주요 인물 4명의 표정 그림 11장 (AI 생성, WebP)
 js/ads.js                 광고 연결부 (보상형: 끝까지 본 경우만 보상). 앱에선 AdMob, 웹엔 없음, #dev는 가짜 광고
 js/validate.js            사건팩 검증 규칙 (브라우저 편집기와 CI가 같이 쓴다)
 packs-src/*.js            사건 원고 (사람이 쓰는 곳). npm run build → packs/<id>.json

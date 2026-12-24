@@ -4,17 +4,17 @@
  * 인터넷이 끊기면 캐시에 있는 파일로 연다. 한 번 열어 본 코스는 오프라인에서도 플레이할 수 있다.
  * 파일 목록이 바뀌면 VERSION을 올린다 (옛 캐시는 activate에서 지운다).
  */
-const VERSION = "court-v19";
+const VERSION = "court-v20";
 const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "css/app.css?v=12",
-  "js/core.js?v=12",
-  "js/ads.js?v=12",
-  "js/fx.js?v=12",
-  "js/highlight.js?v=12",
-  "js/ui.js?v=12",
+  "css/app.css?v=13",
+  "js/core.js?v=13",
+  "js/ads.js?v=13",
+  "js/fx.js?v=13",
+  "js/highlight.js?v=13",
+  "js/ui.js?v=13",
   "packs/index.json",
   "packs/java-basics.json",
   "packs/java-collections.json",
@@ -25,6 +25,17 @@ const SHELL = [
   "packs/python-basics.json",
   "packs/python-collections.json",
   "packs/python-functions.json",
+  "img/me.webp",
+  "img/me_confident.webp",
+  "img/me_troubled.webp",
+  "img/judge.webp",
+  "img/judge_surprised.webp",
+  "img/danjeong.webp",
+  "img/danjeong_sweat.webp",
+  "img/danjeong_defeat.webp",
+  "img/jangdam.webp",
+  "img/jangdam_sweat.webp",
+  "img/jangdam_defeat.webp",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/favicon-32.png"

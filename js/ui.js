@@ -157,7 +157,7 @@
 
   /* ---------- 사건 ---------- */
   function openCase(c) {
-    C = c; P = Core.characters(pack, c);
+    C = c; P = Core.characters(pack, c); Fx.preload(P);
     S = Core.restore(c, fetchKey(progKey(pack, c)));
     screen = "case";
     document.body.classList.toggle("boss-mode", !!c.boss);
@@ -173,13 +173,16 @@
   function hearts() {
     $("hearts").innerHTML = Array.from({ length: Core.maxTrust(C) }, (_, k) => `<i class="${k < S.trust ? "" : "lost"}"></i>`).join("");
   }
-  /* 말하는 사람: 실루엣(SVG) + 대화창의 이름. 사람이 바뀔 때만 등장 연출을 한다 */
+  /* 말하는 사람: 그림(없으면 실루엣) + 대화창의 이름. 사람이 바뀔 때만 등장 연출을 한다 */
   let lastSpeaker = null, pitch = 260;
-  function setSpeaker(key) {
+  function setSpeaker(key, mood) {
     const [face, name] = P[key] || ["❔", key];
     const base = key.replace(/Sweat$/, "");
-    $("portrait").innerHTML = Fx.portrait(key, name, face);
-    if (base !== lastSpeaker) { const f = $("portrait").firstElementChild; if (f) f.classList.add("enter"); }
+    $("portrait").innerHTML = Fx.portrait(key, name, face, mood);
+    const fig = $("portrait").firstElementChild;
+    // 그림을 못 받으면(오프라인 등) 예전 실루엣으로 대신한다
+    fig.addEventListener("error", () => { if (fig.isConnected) $("portrait").innerHTML = Fx.silhouette(key, name, face); });
+    if (base !== lastSpeaker) fig.classList.add("enter");
     lastSpeaker = base;
     pitch = Fx.voice(key);
     const w = $("who");
@@ -267,12 +270,19 @@
   }
   function shake() { const p = $("portrait"); p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
 
-  function playLines(lines, done) {
+  /* 대사 내용에 맞는 표정. won: 증언을 깼거나 옳은 답을 고른 뒤의 대사 */
+  function moodOf(who, t, won) {
+    if (who === "me") return won ? "win" : "";
+    if (who === "judge") return won === "cross" && !/자백/.test(t) ? "shock" : "";
+    if (/으아+악/.test(t)) return "defeat";
+    return won ? "sweat" : "";
+  }
+  function playLines(lines, done, won) {
     let k = 0;
     const step = () => {
       if (k >= lines.length) { done(); return; }
       const [who, t] = lines[k++];
-      setSpeaker(who); setText(t); setTag("");
+      setSpeaker(who, moodOf(who, t, won)); setText(t); setTag("");
       if (who.endsWith("Sweat")) shake();
       actions(["|", { label: "다음 ▶", cls: "primary", on: step }]);
     };
@@ -316,7 +326,7 @@
     } else if (k === "cross") {
       renderCross(st);
     } else if (k === "combine") {
-      setSpeaker("me"); setText(st.t); setTag("");
+      setSpeaker("me", "think"); setText(st.t); setTag("");
       actions(["|", { label: "법정 기록 열고 조합하기", cls: "primary", on: () => openSheet("combine") }]);
     } else if (k === "choice") {
       setSpeaker(st.choice); setText(st.t); setTag("");
@@ -328,7 +338,7 @@
         if (o.code) b.innerHTML = HL.highlight(o.t, pack.language); else b.textContent = o.t;
         b.addEventListener("click", () => {
           const r = Core.choose(C, S, idx);
-          if (r.ok) { area.innerHTML = ""; shout("이의 있음!"); setTimeout(() => playLines(r.lines, next), 650); }
+          if (r.ok) { area.innerHTML = ""; shout("이의 있음!"); setTimeout(() => playLines(r.lines, next, "choice"), 650); }
           else penalty(r.fb, r.gameOver);
         });
         area.appendChild(b);
@@ -375,7 +385,7 @@
     if (r.result === "win") {
       store(COACH_KEY, true);
       $("choiceArea").innerHTML = "";
-      flyEvidence(C.evidence[evId], () => { shout("이의 있음!"); setTimeout(() => playLines(r.lines, next), 650); });
+      flyEvidence(C.evidence[evId], () => { shout("이의 있음!"); setTimeout(() => playLines(r.lines, next, "cross"), 650); });
     }
     else if (r.result === "line") {
       trackStep("line", "줄만 다름");
@@ -450,7 +460,7 @@
     if (r.ok) {
       shout("알았다!", true);
       setTimeout(() => {
-        setSpeaker("me"); setText(r.got); setTag("");
+        setSpeaker("me", "win"); setText(r.got); setTag("");
         showGained([r.result]);
         actions([recordBtn(), "|", { label: "다음 ▶", cls: "primary", on: next }]);
       }, 650);
